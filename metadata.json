@@ -1,0 +1,8 @@
+{
+  "name": "مرسال — خدمات التوصيل الذكي",
+  "description": "منصة متكاملة لخدمات التوصيل السريع مع تتبع مباشر للمندوبين عبر خرائط جوجل ونظام تقييم ومراجعات العملاء.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

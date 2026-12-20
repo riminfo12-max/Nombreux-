@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="مرسال كابتن">
+  <rect width="128" height="128" rx="28" fill="#0C6F6A" />
+  <path
+    d="M28 74L64 38L100 50L72 64L58 92L48 70L28 74Z"
+    fill="#FFFFFF"
+  />
+  <circle cx="92" cy="86" r="8" fill="#FFFFFF" opacity="0.85" />
+</svg>

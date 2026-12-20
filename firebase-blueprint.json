@@ -1,0 +1,1240 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private customer profile and delivery contact details.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth user ID."
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Customer display name."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 160,
+          "description": "Customer verified email address."
+        },
+        "phone": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 25,
+          "description": "Customer contact phone number."
+        },
+        "defaultAddress": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "Customer default delivery address."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Account profile creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Account profile update timestamp."
+        }
+      },
+      "required": ["uid", "displayName", "email", "createdAt", "updatedAt"]
+    },
+    "Courier": {
+      "title": "Courier",
+      "description": "Public operational profile of a verified delivery courier.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Courier document ID."
+        },
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "description": "Courier display name."
+        },
+        "vehicleType": {
+          "type": "string",
+          "enum": ["motorcycle", "sedan", "van"],
+          "description": "Courier vehicle category."
+        },
+        "vehicleLabel": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60,
+          "description": "Arabic vehicle description."
+        },
+        "cityArea": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "description": "Primary service zone."
+        },
+        "avatarUrl": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "Courier avatar path."
+        },
+        "completedDeliveries": {
+          "type": "number",
+          "description": "Total completed deliveries."
+        },
+        "baseRating": {
+          "type": "number",
+          "description": "Baseline courier rating."
+        },
+        "baseReviews": {
+          "type": "number",
+          "description": "Baseline review count."
+        },
+        "currentLat": {
+          "type": "number",
+          "description": "Courier current latitude."
+        },
+        "currentLng": {
+          "type": "number",
+          "description": "Courier current longitude."
+        },
+        "isAvailable": {
+          "type": "boolean",
+          "description": "Whether courier is accepting deliveries."
+        },
+        "isPublic": {
+          "type": "boolean",
+          "description": "Public directory visibility flag."
+        },
+        "specialty": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "Courier service specialty description."
+        },
+        "isSuspended": {
+          "type": "boolean",
+          "description": "Whether the captain is administratively suspended from accepting deliveries."
+        },
+        "suspensionReason": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "Optional administrative reason for suspending the captain."
+        },
+        "captainCode": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 5,
+          "pattern": "^[VM][0-9]{4}$",
+          "description": "Unique captain dispatch code: V + 4 digits for cars/vans, M + 4 digits for motorcycles."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last profile update timestamp."
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "vehicleType",
+        "vehicleLabel",
+        "cityArea",
+        "avatarUrl",
+        "completedDeliveries",
+        "baseRating",
+        "baseReviews",
+        "currentLat",
+        "currentLng",
+        "isAvailable",
+        "isPublic",
+        "updatedAt"
+      ]
+    },
+    "CourierPrivateDetails": {
+      "title": "CourierPrivateDetails",
+      "description": "Private registration identity and vehicle details of a courier (admin-only PII isolation).",
+      "type": "object",
+      "properties": {
+        "courierId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Matching courier document ID."
+        },
+        "phone": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 25,
+          "description": "Courier contact phone number."
+        },
+        "plateNumber": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 30,
+          "description": "Vehicle license plate number."
+        },
+        "vehicleModel": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "description": "Specific vehicle make and model."
+        },
+        "nationalId": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 30,
+          "description": "Courier national identification number."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last registration update timestamp."
+        }
+      },
+      "required": [
+        "courierId",
+        "phone",
+        "plateNumber",
+        "vehicleModel",
+        "nationalId",
+        "updatedAt"
+      ]
+    },
+    "DeliveryOrder": {
+      "title": "DeliveryOrder",
+      "description": "Customer delivery order with route coordinates and live tracking state.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Order document ID."
+        },
+        "trackingCode": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 24,
+          "description": "Human-readable tracking number."
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Owner Firebase Auth UID."
+        },
+        "customerName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "description": "Customer or recipient name."
+        },
+        "customerPhone": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 25,
+          "description": "Recipient phone number."
+        },
+        "serviceType": {
+          "type": "string",
+          "enum": ["express", "documents", "errands", "cold"],
+          "description": "Delivery service category."
+        },
+        "vehicleType": {
+          "type": "string",
+          "enum": ["motorcycle", "sedan", "van"],
+          "description": "Requested vehicle type."
+        },
+        "pickupAddress": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 200,
+          "description": "Pickup neighborhood and street description."
+        },
+        "pickupLat": {
+          "type": "number",
+          "description": "Pickup latitude."
+        },
+        "pickupLng": {
+          "type": "number",
+          "description": "Pickup longitude."
+        },
+        "dropoffAddress": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 200,
+          "description": "Dropoff neighborhood and street description."
+        },
+        "dropoffLat": {
+          "type": "number",
+          "description": "Dropoff latitude."
+        },
+        "dropoffLng": {
+          "type": "number",
+          "description": "Dropoff longitude."
+        },
+        "courierId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Assigned courier ID."
+        },
+        "courierName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "description": "Assigned courier display name."
+        },
+        "packageNotes": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "Optional shipment notes."
+        },
+        "paymentMethod": {
+          "type": "string",
+          "enum": ["cod", "card"],
+          "description": "Payment method."
+        },
+        "priceSar": {
+          "type": "number",
+          "description": "Delivery fee in SAR."
+        },
+        "estimatedMinutes": {
+          "type": "number",
+          "description": "Estimated delivery duration in minutes."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "picked_up", "in_transit", "delivered", "cancelled"],
+          "description": "Order fulfillment status."
+        },
+        "routeProgress": {
+          "type": "number",
+          "description": "Live route completion percentage from 0 to 100."
+        },
+        "hasReview": {
+          "type": "boolean",
+          "description": "Whether the customer has submitted a review for this order."
+        },
+        "rejectedCourierIds": {
+          "type": "array",
+          "description": "Courier IDs that declined this pending order.",
+          "maxItems": 20,
+          "items": {
+            "type": "string",
+            "maxLength": 128
+          }
+        },
+        "promoCode": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 24,
+          "pattern": "^[A-Z0-9_\\-]+$",
+          "description": "Optional applied promo code."
+        },
+        "discountAmount": {
+          "type": "number",
+          "description": "Optional discount deducted from subtotal in Ouguiya (MRU)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Order creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last order update timestamp."
+        }
+      },
+      "required": [
+        "id",
+        "trackingCode",
+        "userId",
+        "customerName",
+        "customerPhone",
+        "serviceType",
+        "vehicleType",
+        "pickupAddress",
+        "pickupLat",
+        "pickupLng",
+        "dropoffAddress",
+        "dropoffLat",
+        "dropoffLng",
+        "courierId",
+        "courierName",
+        "packageNotes",
+        "paymentMethod",
+        "priceSar",
+        "estimatedMinutes",
+        "status",
+        "routeProgress",
+        "hasReview",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "DeliveryReview": {
+      "title": "DeliveryReview",
+      "description": "Customer rating and written review for delivery experience and courier performance.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Review document ID."
+        },
+        "orderId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Delivered order ID."
+        },
+        "trackingCode": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 24,
+          "description": "Order tracking code."
+        },
+        "courierId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Reviewed courier ID."
+        },
+        "courierName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "description": "Reviewed courier name."
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Author Firebase Auth UID."
+        },
+        "authorName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60,
+          "description": "Author public display name."
+        },
+        "deliveryRating": {
+          "type": "number",
+          "description": "Delivery experience rating from 1 to 5."
+        },
+        "courierRating": {
+          "type": "number",
+          "description": "Courier performance rating from 1 to 5."
+        },
+        "punctualityRating": {
+          "type": "number",
+          "description": "Punctuality rating from 1 to 5."
+        },
+        "overallRating": {
+          "type": "number",
+          "description": "Average score from 1 to 5."
+        },
+        "highlights": {
+          "type": "array",
+          "description": "Selected positive tags (max 4)."
+        },
+        "comment": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 600,
+          "description": "Written customer review comment."
+        },
+        "isPublic": {
+          "type": "boolean",
+          "description": "Public visibility flag for reviews feed."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Review creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last review update timestamp."
+        }
+      },
+      "required": [
+        "id",
+        "orderId",
+        "trackingCode",
+        "courierId",
+        "courierName",
+        "userId",
+        "authorName",
+        "deliveryRating",
+        "courierRating",
+        "punctualityRating",
+        "overallRating",
+        "highlights",
+        "comment",
+        "isPublic",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CommercialStore": {
+      "title": "CommercialStore",
+      "description": "Registered commercial store or merchant partner with owner contact and Nouakchott location.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Store document ID."
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Submitter or owner Firebase Auth UID."
+        },
+        "storeName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100,
+          "description": "Commercial store name."
+        },
+        "ownerName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "description": "Store owner full name."
+        },
+        "phone": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 25,
+          "description": "Store or owner contact phone number."
+        },
+        "locationAddress": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 200,
+          "description": "Store street address and neighborhood in Nouakchott."
+        },
+        "lat": {
+          "type": "number",
+          "description": "Store latitude coordinate."
+        },
+        "lng": {
+          "type": "number",
+          "description": "Store longitude coordinate."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "active", "inactive"],
+          "description": "Store registration approval and operational status."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Store registration creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last store update timestamp."
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "storeName",
+        "ownerName",
+        "phone",
+        "locationAddress",
+        "lat",
+        "lng",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CaptainAccount": {
+      "title": "CaptainAccount",
+      "description": "Personal account linking a verified captain user to their cargo courier profile and verified WhatsApp phone.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Captain Firebase Auth UID."
+        },
+        "courierId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Linked courier profile ID."
+        },
+        "phone": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 25,
+          "description": "Verified captain WhatsApp phone number."
+        },
+        "companyName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 40,
+          "description": "Operating delivery company brand name (cargo)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Captain account creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Captain account update timestamp."
+        }
+      },
+      "required": [
+        "uid",
+        "courierId",
+        "phone",
+        "companyName",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PlatformConfig": {
+      "title": "PlatformConfig",
+      "description": "Global platform operational settings including captain trip commission percentage.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Configuration document ID."
+        },
+        "commissionRatePercent": {
+          "type": "number",
+          "description": "Admin-defined commission percentage (0 to 50) deducted from captain wallets per delivered order."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last update timestamp."
+        }
+      },
+      "required": ["id", "commissionRatePercent", "updatedAt"]
+    },
+    "CaptainWallet": {
+      "title": "CaptainWallet",
+      "description": "Private balance wallet and commission ledger totals for each courier/captain.",
+      "type": "object",
+      "properties": {
+        "courierId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Linked courier ID."
+        },
+        "balance": {
+          "type": "number",
+          "description": "Current wallet balance in Ouguiya (MRU)."
+        },
+        "totalRecharged": {
+          "type": "number",
+          "description": "Cumulative wallet top-up amount added by Admin."
+        },
+        "totalCommissionDeducted": {
+          "type": "number",
+          "description": "Cumulative commission deducted from captain."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last balance update timestamp."
+        }
+      },
+      "required": [
+        "courierId",
+        "balance",
+        "totalRecharged",
+        "totalCommissionDeducted",
+        "updatedAt"
+      ]
+    },
+    "WalletTransaction": {
+      "title": "WalletTransaction",
+      "description": "Immutable financial transaction record for captain wallet recharges and commission deductions.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Transaction document ID."
+        },
+        "courierId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Target courier ID."
+        },
+        "courierName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "description": "Courier display name."
+        },
+        "type": {
+          "type": "string",
+          "enum": ["topup", "commission", "adjustment"],
+          "description": "Transaction category."
+        },
+        "amount": {
+          "type": "number",
+          "description": "Positive transaction amount in Ouguiya (MRU)."
+        },
+        "balanceAfter": {
+          "type": "number",
+          "description": "Captain wallet balance immediately after transaction."
+        },
+        "commissionRate": {
+          "type": "number",
+          "description": "Applied commission rate percentage if applicable."
+        },
+        "orderId": {
+          "type": "string",
+          "maxLength": 128,
+          "description": "Related order ID for trip commission deductions."
+        },
+        "trackingCode": {
+          "type": "string",
+          "maxLength": 24,
+          "description": "Related order tracking code."
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "Human-readable transaction description."
+        },
+        "createdBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of actor recording transaction."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Transaction creation timestamp."
+        }
+      },
+      "required": [
+        "id",
+        "courierId",
+        "courierName",
+        "type",
+        "amount",
+        "balanceAfter",
+        "note",
+        "createdBy",
+        "createdAt"
+      ]
+    },
+    "StaffMember": {
+      "title": "StaffMember",
+      "description": "Delegated operations assistant or team member with granular reduced permissions, keyed by verified lowercased Google email.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 5,
+          "maxLength": 160,
+          "description": "Verified lowercased Google email address."
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "description": "Team member display name."
+        },
+        "roleLabel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "description": "Arabic operational role label."
+        },
+        "isActive": {
+          "type": "boolean",
+          "description": "Whether delegated access is currently active."
+        },
+        "permissions": {
+          "type": "object",
+          "description": "Explicit boolean flags for reduced operational permissions (viewOverview, manageOrders, viewCouriers, manageStores, moderateReviews)."
+        },
+        "createdBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Super Admin UID that created this staff record."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Staff record creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Staff record last update timestamp."
+        }
+      },
+      "required": [
+        "email",
+        "displayName",
+        "roleLabel",
+        "isActive",
+        "permissions",
+        "createdBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PricingConfig": {
+      "title": "PricingConfig",
+      "description": "Admin-managed global delivery pricing parameters, surge multiplier, service base fees, and vehicle multipliers.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Configuration document ID (pricing)."
+        },
+        "pricePerKm": {
+          "type": "number",
+          "description": "Fare per road kilometer in Ouguiya (MRU)."
+        },
+        "minFare": {
+          "type": "number",
+          "description": "Starting base fare covering the first includedKm kilometers in Ouguiya (MRU)."
+        },
+        "includedKm": {
+          "type": "number",
+          "description": "Number of initial kilometers covered by the starting base fare."
+        },
+        "surgeMultiplier": {
+          "type": "number",
+          "description": "Peak/surge pricing multiplier (0.5 to 3)."
+        },
+        "surgeEnabled": {
+          "type": "boolean",
+          "description": "Whether surge pricing multiplier is active."
+        },
+        "serviceBaseFees": {
+          "type": "object",
+          "description": "Base fee per service type (express, documents, errands, cold)."
+        },
+        "vehicleMultipliers": {
+          "type": "object",
+          "description": "Multiplier per vehicle type (motorcycle, sedan, van)."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last update timestamp."
+        }
+      },
+      "required": [
+        "id",
+        "pricePerKm",
+        "minFare",
+        "includedKm",
+        "surgeMultiplier",
+        "surgeEnabled",
+        "serviceBaseFees",
+        "vehicleMultipliers",
+        "updatedAt"
+      ]
+    },
+    "PromoCode": {
+      "title": "PromoCode",
+      "description": "Admin-managed promotional discount codes applicable on customer delivery orders.",
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 24,
+          "pattern": "^[A-Z0-9_\\-]+$",
+          "description": "Uppercase promo code identifier."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "description": "Arabic promotional campaign label."
+        },
+        "discountType": {
+          "type": "string",
+          "enum": ["percent", "fixed"],
+          "description": "Percentage or fixed MRU discount."
+        },
+        "discountValue": {
+          "type": "number",
+          "description": "Discount percentage (1-90) or fixed MRU amount (1-2000)."
+        },
+        "minOrderAmount": {
+          "type": "number",
+          "description": "Minimum subtotal required to apply promo."
+        },
+        "maxDiscountAmount": {
+          "type": "number",
+          "description": "Optional maximum discount cap in MRU (0 means unlimited)."
+        },
+        "isActive": {
+          "type": "boolean",
+          "description": "Whether the promo code is currently active."
+        },
+        "expiresAtMs": {
+          "type": "number",
+          "description": "Optional expiry timestamp in milliseconds (0 means no expiry)."
+        },
+        "usageLimit": {
+          "type": "number",
+          "description": "Maximum allowed redemptions (0 means unlimited)."
+        },
+        "usedCount": {
+          "type": "number",
+          "description": "Total completed redemptions."
+        },
+        "createdBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Super Admin UID that created this promo code."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last update timestamp."
+        }
+      },
+      "required": [
+        "code",
+        "title",
+        "discountType",
+        "discountValue",
+        "minOrderAmount",
+        "maxDiscountAmount",
+        "isActive",
+        "expiresAtMs",
+        "usageLimit",
+        "usedCount",
+        "createdBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "VoiceOrder": {
+      "title": "VoiceOrder",
+      "description": "Customer voice-note delivery request metadata linked to server-stored audio file, extracted route, instant estimated fare, and live Admin quote.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Voice order document ID."
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Owner Firebase Auth UID."
+        },
+        "customerName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "description": "Customer display name."
+        },
+        "customerPhone": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 25,
+          "description": "Customer contact phone number."
+        },
+        "audioId": {
+          "type": "string",
+          "pattern": "^vo_[a-zA-Z0-9_\\-]{4,64}$",
+          "description": "Server-side audio clip identifier."
+        },
+        "audioUrl": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Relative Express route serving the stored audio clip."
+        },
+        "mimeType": {
+          "type": "string",
+          "maxLength": 60,
+          "description": "Audio MIME type (e.g., audio/webm)."
+        },
+        "durationSec": {
+          "type": "number",
+          "description": "Recording duration in seconds (1-60)."
+        },
+        "transcript": {
+          "type": "string",
+          "maxLength": 1000,
+          "description": "Arabic/French/Hassaniya transcript returned by server-side Gemini audio analysis."
+        },
+        "analysisOk": {
+          "type": "boolean",
+          "description": "Whether server-side AI audio analysis succeeded."
+        },
+        "analysisError": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "Optional error explanation when AI analysis could not run."
+        },
+        "pickupAddress": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 200,
+          "description": "Extracted or fallback pickup address."
+        },
+        "pickupLat": {
+          "type": "number",
+          "description": "Pickup latitude."
+        },
+        "pickupLng": {
+          "type": "number",
+          "description": "Pickup longitude."
+        },
+        "dropoffAddress": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 200,
+          "description": "Extracted or fallback dropoff address."
+        },
+        "dropoffLat": {
+          "type": "number",
+          "description": "Dropoff latitude."
+        },
+        "dropoffLng": {
+          "type": "number",
+          "description": "Dropoff longitude."
+        },
+        "serviceType": {
+          "type": "string",
+          "enum": ["express", "documents", "errands", "cold"],
+          "description": "Delivery service category."
+        },
+        "vehicleType": {
+          "type": "string",
+          "enum": ["motorcycle", "sedan", "van"],
+          "description": "Requested vehicle type."
+        },
+        "packageNotes": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "Extracted shipment notes."
+        },
+        "distanceKm": {
+          "type": "number",
+          "description": "Estimated road distance in kilometers."
+        },
+        "estimatedMinutes": {
+          "type": "number",
+          "description": "Estimated delivery duration in minutes."
+        },
+        "estimatedPriceSar": {
+          "type": "number",
+          "description": "Instant estimated delivery fare in Ouguiya (MRU)."
+        },
+        "quotedPriceSar": {
+          "type": "number",
+          "description": "Optional live fare confirmed or adjusted by Admin."
+        },
+        "adminNote": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "Optional Admin response note shown to customer."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "quoted", "converted", "cancelled"],
+          "description": "Voice order lifecycle status."
+        },
+        "orderId": {
+          "type": "string",
+          "maxLength": 128,
+          "description": "Created DeliveryOrder ID when converted."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last update timestamp."
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "customerName",
+        "customerPhone",
+        "audioId",
+        "audioUrl",
+        "mimeType",
+        "durationSec",
+        "transcript",
+        "analysisOk",
+        "pickupAddress",
+        "pickupLat",
+        "pickupLng",
+        "dropoffAddress",
+        "dropoffLat",
+        "dropoffLng",
+        "serviceType",
+        "vehicleType",
+        "packageNotes",
+        "distanceKm",
+        "estimatedMinutes",
+        "estimatedPriceSar",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/UserProfile"
+      },
+      "description": "Private customer profiles containing PII; get by owner or admin, list strictly by admin."
+    },
+    "/couriers/{courierId}": {
+      "schema": {
+        "$ref": "#/entities/Courier"
+      },
+      "description": "Public directory of verified delivery couriers (no PII)."
+    },
+    "/courierPrivate/{courierId}": {
+      "schema": {
+        "$ref": "#/entities/CourierPrivateDetails"
+      },
+      "description": "Private courier registration PII (phone, license plate, national ID), accessible strictly by admin."
+    },
+    "/orders/{orderId}": {
+      "schema": {
+        "$ref": "#/entities/DeliveryOrder"
+      },
+      "description": "Customer delivery orders with origin/destination coordinates, live progress, and review status."
+    },
+    "/reviews/{reviewId}": {
+      "schema": {
+        "$ref": "#/entities/DeliveryReview"
+      },
+      "description": "Customer ratings and written reviews for delivery experience and courier performance."
+    },
+    "/stores/{storeId}": {
+      "schema": {
+        "$ref": "#/entities/CommercialStore"
+      },
+      "description": "Registered commercial stores containing owner PII, accessible and managed strictly by admin."
+    },
+    "/captainAccounts/{userId}": {
+      "schema": {
+        "$ref": "#/entities/CaptainAccount"
+      },
+      "description": "Personal captain accounts linking each captain to their courier profile and WhatsApp-verified phone."
+    },
+    "/appConfig/{configId}": {
+      "schema": {
+        "$ref": "#/entities/PlatformConfig"
+      },
+      "description": "Global platform configuration including Admin-controlled trip commission rate."
+    },
+    "/captainWallets/{courierId}": {
+      "schema": {
+        "$ref": "#/entities/CaptainWallet"
+      },
+      "description": "Private captain wallet balances and cumulative commission/recharge totals."
+    },
+    "/walletTransactions/{txId}": {
+      "schema": {
+        "$ref": "#/entities/WalletTransaction"
+      },
+      "description": "Immutable wallet recharge and commission deduction transaction ledger."
+    },
+    "/staff/{emailId}": {
+      "schema": {
+        "$ref": "#/entities/StaffMember"
+      },
+      "description": "Delegated team members with granular reduced permissions; managed strictly by Super Admin, self-readable by matching verified email."
+    },
+    "/promoCodes/{codeId}": {
+      "schema": {
+        "$ref": "#/entities/PromoCode"
+      },
+      "description": "Promotional discount codes; exact code get allowed for redemption lookup, list/create/delete strictly Super Admin, verified customers may increment usedCount when redeeming."
+    },
+    "/voiceOrders/{voiceOrderId}": {
+      "schema": {
+        "$ref": "#/entities/VoiceOrder"
+      },
+      "description": "Voice-note delivery requests containing transcript, route, instant estimate, and live Admin quote metadata (audio stored server-side on disk)."
+    }
+  }
+}
